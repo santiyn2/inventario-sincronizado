@@ -131,27 +131,38 @@ textarea:focus {
 .btn {
   padding: 8px 14px;
   border: none;
-  border-radius: 5px;
+  border-radius: 6px;
   font-size: 0.9rem;
   cursor: pointer;
-  transition: opacity 0.2s;
+  transition: background 0.2s;
 }
 
 .btn:hover { opacity: 0.85; }
 
+/* Botones de acción principal: Guardar y Sincronizar */
 .btn-primario {
-  background: #2563eb;
+  background: #10b981;
   color: #fff;
 }
 
+.btn-primario:hover {
+  background: #059669;
+}
+
+/* Botón Sincronizar (segundo plano, estilo distinto) */
+.btn-sincronizar {
+  background: #3b82f6;
+  color: #fff;
+}
+
+.btn-sincronizar:hover {
+  background: #2563eb;
+}
+
+/* Botones secundarios */
 .btn-secundario {
   background: #3f3f46;
   color: #f4f4f5;
-}
-
-.btn-sincronizar {
-  background: #059669;
-  color: #fff;
 }
 
 /* --- Botones de acción en la tabla --- */
@@ -160,22 +171,29 @@ textarea:focus {
   padding: 5px 10px;
   font-size: 0.8rem;
   border: none;
-  border-radius: 4px;
+  border-radius: 6px;
   cursor: pointer;
+  transition: background 0.2s;
 }
 
 .btn-editar {
-  background: #52525b;
+  background: #3f3f46;
   color: #fff;
+  /* Separación con el botón Eliminar en la columna de Acciones */
+  margin-right: 8px;
 }
 
 .btn-editar:hover {
-  background: #71717a;
+  background: #52525b;
 }
 
 .btn-eliminar {
-  background: #f87171;
+  background: #ef4444;
   color: #fff;
+}
+
+.btn-eliminar:hover {
+  background: #b91c1c;
 }
 
 /* --- Tabla --- */
@@ -228,7 +246,7 @@ textarea:focus {
 
 .estado.LOCAL_ONLY {
   background: #eab30820;
-  color #f59e0b;
+  color: #f59e0b;
 }
 
 .estado.OUT_OF_SYNC {
