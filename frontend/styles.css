@@ -1,0 +1,231 @@
+/* Estilos básicos del inventario (sin frameworks) */
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  background: #f4f6f8;
+  color: #222;
+  padding: 20px;
+}
+
+/* --- Encabezado --- */
+.encabezado {
+  max-width: 1100px;
+  margin: 0 auto 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.encabezado h1 {
+  font-size: 1.5rem;
+  color: #1f2937;
+}
+
+/* --- Mensajes de éxito / error --- */
+.mensaje {
+  max-width: 1100px;
+  margin: 0 auto 16px;
+  padding: 10px 14px;
+  border-radius: 6px;
+  font-size: 0.9rem;
+}
+
+.mensaje.exito {
+  background: #d1fae5;
+  color: #065f46;
+  border: 1px solid #6ee7b7;
+}
+
+.mensaje.error {
+  background: #fee2e2;
+  color: #991b1b;
+  border: 1px solid #fca5a5;
+}
+
+/* --- Distribución principal --- */
+.contenido {
+  max-width: 1100px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+@media (max-width: 800px) {
+  .contenido {
+    grid-template-columns: 1fr;
+  }
+}
+
+.panel {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 18px;
+}
+
+.panel h2 {
+  font-size: 1.1rem;
+  margin-bottom: 14px;
+  color: #1f2937;
+}
+
+/* --- Formulario --- */
+.campo {
+  margin-bottom: 12px;
+}
+
+.fila {
+  display: flex;
+  gap: 10px;
+}
+
+.fila .campo {
+  flex: 1;
+}
+
+label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: bold;
+  margin-bottom: 4px;
+  color: #374151;
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid #d1d5db;
+  border-radius: 5px;
+  font-size: 0.9rem;
+  font-family: inherit;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: 2px solid #93c5fd;
+  border-color: #2563eb;
+}
+
+.acciones {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+/* --- Botones --- */
+.btn {
+  padding: 8px 14px;
+  border: none;
+  border-radius: 5px;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.btn:hover {
+  opacity: 0.85;
+}
+
+.btn-primario {
+  background: #2563eb;
+  color: #fff;
+}
+
+.btn-secundario {
+  background: #e5e7eb;
+  color: #374151;
+}
+
+.btn-sincronizar {
+  background: #059669;
+  color: #fff;
+}
+
+.btn-editar {
+  background: #f59e0b;
+  color: #fff;
+  padding: 5px 10px;
+  font-size: 0.8rem;
+}
+
+.btn-eliminar {
+  background: #dc2626;
+  color: #fff;
+  padding: 5px 10px;
+  font-size: 0.8rem;
+}
+
+/* --- Tabla --- */
+#tabla-productos {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+#tabla-productos th,
+#tabla-productos td {
+  padding: 9px 8px;
+  border-bottom: 1px solid #e5e7eb;
+  text-align: left;
+  vertical-align: middle;
+}
+
+#tabla-productos th {
+  background: #1e293b;
+  color: #fff;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+}
+
+#tabla-productos tr:hover td {
+  background: #f9fafb;
+}
+
+#tabla-productos img {
+  width: 40px;
+  height: 40px;
+  object-fit: cover;
+  border-radius: 4px;
+}
+
+/* --- Estados de sincronización --- */
+.estado {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 0.72rem;
+  font-weight: bold;
+}
+
+.estado.SYNCHRONIZED {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.estado.LOCAL_ONLY {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.estado.OUT_OF_SYNC {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.tabla-vacia {
+  text-align: center;
+  color: #9ca3af;
+  padding: 24px;
+}
