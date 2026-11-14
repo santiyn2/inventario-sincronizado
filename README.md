@@ -8,7 +8,7 @@ Aplicación de gestión de inventarios que permite registrar, actualizar, consul
 
 Para garantizar el éxito del proyecto y evitar conflictos en el código, el trabajo se divide en los siguientes roles. Cada integrante debe trabajar en su respectiva rama (ej. `feature/frontend`, `feature/backend-crud`).
 
-### 1. 🎨 Frontend (Responsable: Andrés)
+### 1. 🎨 Frontend (Responsable: Santiago)
 
 **Objetivo:** construir la interfaz gráfica mediante la cual el usuario final interactuará con el inventario.
 
