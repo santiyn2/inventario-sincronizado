@@ -38,6 +38,7 @@ Para garantizar el éxito del proyecto y evitar conflictos en el código, el tra
   - `POST /api/products`
   - `PUT /api/products/:id`
   - `DELETE /api/products/:id`
+  - `POST /api/sync` para forzar la sincronización externa
 
 ### 3. 🔄 Backend Worker y Sincronización (Responsable: Lucho)
 
@@ -53,7 +54,7 @@ Para garantizar el éxito del proyecto y evitar conflictos en el código, el tra
 - Registro de auditoría: cada vez que el proceso corra, debe guardar un registro en la tabla `sync_logs` con la fecha, estado (`SUCCESS`, `PARTIAL` o `FAILED`) y cantidad de registros afectados.
 - Endpoints y automatización:
   - Crear el endpoint `POST /api/sync` para forzar este proceso manualmente.
-  - (Opcional/Recomendado) Configurar un Cron Job o temporizador para que esta función se ejecute sola cada X horas.
+  - (Opcional/Recomendado) Configurar un Cron Job o temporizador para que este funcione sola cada X horas.
 
 ### 4. 🚀 DevOps, Arquitectura y Documentación (Responsable: Santiago)
 
@@ -64,11 +65,13 @@ Para garantizar el éxito del proyecto y evitar conflictos en el código, el tra
 - **Dockerización:** escribir los archivos `Dockerfile` finales para el frontend y el backend, y asegurar que el `docker-compose.yml` levante los 3 contenedores (DB, Back, Front) sin errores en cualquier sistema operativo.
 - **Diagramas UML (3 requeridos):** clases (modelo de datos), secuencia (flujo de sincronización) y componentes (contenedores y APIs).
 - **Diagramas BPMN (3 requeridos):** mapear los procesos de negocio (CRUD manual, sincronización automática).
-- **Informe técnico final:** documentar las decisiones de diseño, las justificaciones (ej. por qué usar Docker para mitigar diferencias de SO) y compilar los prompts usados con la IA.
+- **Informe técnico final:** documentar las decisiones de diseño, las justificaciones (ej. por qué usar Docker para mitigar diferencias de SO) y compilar los prompts en instrucciones dadas a la IA para la construcción del aplicativo, puede usar cualquier tecnología o framework pero no puede usar herramientas nocode o vibecode, tampoco puede solicitar productos completos a la IA, debe construirlos usted, lo que si puede hacer es solicitar ayuda para resolver inquietudes y errores.
+- **Guía de ejecución:** documentar cómo levantar el proyecto, configurar variables de entorno, ejecutar migraciones, y desplegar con Docker.
+- **Diagramas de arquitectura:** diagramas de componentes, de secuencia y de clases que muestren la estructura del sistema.
 
 ---
 
-## 🗄️ Modelo de Datos Interno (PostgreSQL)
+## 🗄️ Modelo de Datos (PostgreSQL)
 
 El backend utiliza una base de datos PostgreSQL llamada `inventory_db`, con las siguientes tablas base.
 
@@ -255,3 +258,31 @@ docker compose up --build
 | Frontend | http://localhost:8080 (o el puerto definido) |
 | Backend API | http://localhost:3000 (o el puerto definido) |
 | Base de Datos | `localhost:5432` |
+
+---
+
+## 📌 Notas Importantes
+
+- **Nunca trabajes en la rama `main`.** Siempre crea una rama feature para tu tarea.
+- **El frontend solo debe comunicarse con la API interna (Backend), nunca con FakeStoreAPI ni con la base de datos.**
+- **La sincronización se ejecuta automáticamente** cada 60 minutos (configurable en `docker-compose.yml`).
+- **Los datos persisten** en el volumen `db_data` de Docker. Para limpiar todo:
+  ```bash
+  docker compose down -v
+  ```
+- **El proyecto está documentado** en la carpeta `docs/` con diagramas, especificaciones de API, guía de ejecución y el informe técnico completo.
+- **Todas las decisiones de diseño están documentadas** en el `README.md` y en los diagramas UML/BPMN.
+- **El uso de IA para generación de código está penalizado**, por lo que todo el código debe ser construido por el equipo.
+- **Los criterios de evaluación** están disponibles en el documento de evaluación (no incluido aquí).
+- **El plazo de entrega es el 17 de Noviembre**.
+
+---
+
+## 📚 Recursos Adicionales
+
+- [Documentación de Docker](https://docs.docker.com/)
+- [Documentación de Express.js](https://expressjs.com/)
+- [Documentación de React](https://react.dev/)
+- [FakeStoreAPI](https://fakestoreapi.com/)
+- [Documentación de PostgreSQL](https://www.postgresql.org/docs/)
+- [Documentación de Docker Compose](https://docs.docker.com/compose/)
