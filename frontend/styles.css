@@ -1,5 +1,9 @@
-/* Estilos básicos del inventario (sin frameworks) */
+/* ==========================================================
+   Estilos básicos — Tema oscuro para Inventario Sincronizado
+   Estudiantes: Santiago - Arquitectura de Software
+   ========================================================== */
 
+/* --- Reset y variables base --- */
 * {
   box-sizing: border-box;
   margin: 0;
@@ -7,10 +11,11 @@
 }
 
 body {
-  font-family: Arial, Helvetica, sans-serif;
-  background: #f4f6f8;
-  color: #222;
+  font-family: system-ui, -apple-system, sans-serif;
+  background: #121212;
+  color: #f4f4f5;
   padding: 20px;
+  line-height: 1.5;
 }
 
 /* --- Encabezado --- */
@@ -26,7 +31,7 @@ body {
 
 .encabezado h1 {
   font-size: 1.5rem;
-  color: #1f2937;
+  color: #f4f4f5;
 }
 
 /* --- Mensajes de éxito / error --- */
@@ -39,15 +44,15 @@ body {
 }
 
 .mensaje.exito {
-  background: #d1fae5;
-  color: #065f46;
-  border: 1px solid #6ee7b7;
+  background: #22c55e20;
+  color: #84fab0;
+  border: 1px solid #22c55e;
 }
 
 .mensaje.error {
-  background: #fee2e2;
-  color: #991b1b;
-  border: 1px solid #fca5a5;
+  background: #f8717120;
+  color: #f87171;
+  border: 1px solid #f87171;
 }
 
 /* --- Distribución principal --- */
@@ -66,9 +71,10 @@ body {
   }
 }
 
+/* --- Paneles (formulario y tabla) --- */
 .panel {
-  background: #fff;
-  border: 1px solid #e5e7eb;
+  background: #1e1e24;
+  border: 1px solid #2e2e38;
   border-radius: 8px;
   padding: 18px;
 }
@@ -76,7 +82,7 @@ body {
 .panel h2 {
   font-size: 1.1rem;
   margin-bottom: 14px;
-  color: #1f2937;
+  color: #f4f4f5;
 }
 
 /* --- Formulario --- */
@@ -98,7 +104,7 @@ label {
   font-size: 0.85rem;
   font-weight: bold;
   margin-bottom: 4px;
-  color: #374151;
+  color: #c8c8d0;
 }
 
 input,
@@ -106,23 +112,19 @@ select,
 textarea {
   width: 100%;
   padding: 8px;
-  border: 1px solid #d1d5db;
+  border: 1px solid #2e2e38;
   border-radius: 5px;
   font-size: 0.9rem;
   font-family: inherit;
+  background: #252526;
+  color: #f4f4f5;
 }
 
 input:focus,
 select:focus,
 textarea:focus {
-  outline: 2px solid #93c5fd;
-  border-color: #2563eb;
-}
-
-.acciones {
-  display: flex;
-  gap: 8px;
-  margin-top: 14px;
+  outline: 2px solid #71717a;
+  border-color: #71717a;
 }
 
 /* --- Botones --- */
@@ -132,11 +134,10 @@ textarea:focus {
   border-radius: 5px;
   font-size: 0.9rem;
   cursor: pointer;
+  transition: opacity 0.2s;
 }
 
-.btn:hover {
-  opacity: 0.85;
-}
+.btn:hover { opacity: 0.85; }
 
 .btn-primario {
   background: #2563eb;
@@ -144,8 +145,8 @@ textarea:focus {
 }
 
 .btn-secundario {
-  background: #e5e7eb;
-  color: #374151;
+  background: #3f3f46;
+  color: #f4f4f5;
 }
 
 .btn-sincronizar {
@@ -153,18 +154,28 @@ textarea:focus {
   color: #fff;
 }
 
-.btn-editar {
-  background: #f59e0b;
-  color: #fff;
+/* --- Botones de acción en la tabla --- */
+.btn-editar,
+.btn-eliminar {
   padding: 5px 10px;
   font-size: 0.8rem;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.btn-editar {
+  background: #52525b;
+  color: #fff;
+}
+
+.btn-editar:hover {
+  background: #71717a;
 }
 
 .btn-eliminar {
-  background: #dc2626;
+  background: #f87171;
   color: #fff;
-  padding: 5px 10px;
-  font-size: 0.8rem;
 }
 
 /* --- Tabla --- */
@@ -172,25 +183,26 @@ textarea:focus {
   width: 100%;
   border-collapse: collapse;
   font-size: 0.85rem;
+  margin-top: 10px;
 }
 
 #tabla-productos th,
 #tabla-productos td {
   padding: 9px 8px;
-  border-bottom: 1px solid #e5e7eb;
+  border-bottom: 1px solid #2e2e38;
   text-align: left;
   vertical-align: middle;
 }
 
 #tabla-productos th {
-  background: #1e293b;
+  background: #1e1e24;
   color: #fff;
   font-size: 0.75rem;
   text-transform: uppercase;
 }
 
 #tabla-productos tr:hover td {
-  background: #f9fafb;
+  background: #252526;
 }
 
 #tabla-productos img {
@@ -200,7 +212,7 @@ textarea:focus {
   border-radius: 4px;
 }
 
-/* --- Estados de sincronización --- */
+/* --- Badges de estado --- */
 .estado {
   display: inline-block;
   padding: 2px 8px;
@@ -210,22 +222,23 @@ textarea:focus {
 }
 
 .estado.SYNCHRONIZED {
-  background: #d1fae5;
-  color: #065f46;
+  background: #22c55e20;
+  color: #84fab0;
 }
 
 .estado.LOCAL_ONLY {
-  background: #fef3c7;
-  color: #92400e;
+  background: #eab30820;
+  color #f59e0b;
 }
 
 .estado.OUT_OF_SYNC {
-  background: #fee2e2;
-  color: #991b1b;
+  background: #f8717120;
+  color: #f87171;
 }
 
+/* --- Estado cuando no hay productos --- */
 .tabla-vacia {
   text-align: center;
-  color: #9ca3af;
+  color: #6b7280;
   padding: 24px;
 }
