@@ -1,48 +1,9 @@
--- Esquema de base de datos para inventario-sincronizado
--- Crear las tablas principales según la especificación técnica
-
--- Tabla de categorías
-CREATE TABLE IF NOT EXISTS categories (
-    id SERIAL PRIMARY KEY,
-    name VARCHAR(100) NOT NULL,
-    external_name VARCHAR(100)
-);
-
--- Tabla de productos
-CREATE TABLE IF NOT EXISTS products (
-    id SERIAL PRIMARY KEY,
-    external_id INTEGER UNIQUE,
-    title VARCHAR(255) NOT NULL,
-    description TEXT,
-    price DECIMAL(10, 2) NOT NULL,
-    stock INTEGER NOT NULL DEFAULT 0,
-    image_url VARCHAR(500),
-    category_id INTEGER REFERENCES categories(id),
-    sync_status VARCHAR(20) DEFAULT 'LOCAL_ONLY',
-    created_at TIMESTAMP DEFAULT NOW(),
-    updated_at TIMESTAMP DEFAULT NOW()
-);
-
--- Tabla de registro de sincronizaciones
-CREATE TABLE IF NOT EXISTS sync_logs (
-    id SERIAL PRIMARY KEY,
-    executed_at TIMESTAMP DEFAULT NOW(),
-    status VARCHAR(20) NOT NULL,
-    records_processed INTEGER,
-    records_updated INTEGER,
-    error_message TEXT
-);
-
--- Insertar categorías de ejemplo
-INSERT INTO categories (name, external_name) VALUES
-    ('Electrónica', 'electronics'),
-    ('Ropa', 'men''s clothing'),
-    ('Accesorios', 'women''s clothing'),
-    ('Joyería', 'jewelery'),
-    ('Hogar', 'home')
-ON CONFLICT DO NOTHING;
-
--- Índices para optimizar consultas
-CREATE INDEX IF NOT EXISTS idx_products_category_id ON products(category_id);
-CREATE INDEX IF NOT EXISTS idx_products_sync_status ON products(sync_status);
-CREATE INDEX IF NOT EXISTS idx_sync_logs_executed_at ON sync_logs(executed_at);
+-- TODO: Implementar aquí el esquema de la base de datos inventory_db.
+-- TODO: Crear la tabla categories (id, name, external_name).
+-- TODO: Crear la tabla products (id, external_id, title, description, price, stock,
+--       image_url, category_id, sync_status, created_at, updated_at).
+-- TODO: Crear la tabla sync_logs (id, executed_at, status, records_processed,
+--       records_updated, error_message).
+-- TODO: Definir claves primarias, clave foránea category_id -> categories.id,
+--       restricciones e índices según la especificación técnica.
+-- TODO: Incluir los datos iniciales (seed) de categorías necesarios.
