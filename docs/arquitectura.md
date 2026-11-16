@@ -4,6 +4,15 @@
 **Curso:** Arquitectura de Software  
 **Fecha:** 14 de noviembre de 2026
 
+**Equipo y roles oficiales:**
+
+| Integrante | Rol | Responsabilidad principal |
+| --- | --- | --- |
+| Andrés Felipe Castro | Frontend y UI | Construir la interfaz gráfica, los formularios y las vistas que consumen la API interna. |
+| Juan Sebastián Laborde Escorcia | Backend - API Interna (CRUD) | Diseñar la base de datos, levantar el servidor y exponer los endpoints REST de productos. |
+| Luis Eduardo Arrieta Caballero | Backend - Sincronización Externa | Desarrollar el worker que consulta FakeStoreAPI y actualiza la base de datos local. |
+| Santiago Escalante Meriño | DevOps, Arquitectura y Documentación | Dockerfiles, `docker-compose.yml`, orquestación de contenedores, diagramas UML/BPMN y documentación. |
+
 ---
 
 ## 1. Objetivo y alcance

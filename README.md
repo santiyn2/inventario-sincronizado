@@ -8,7 +8,7 @@ Aplicación de gestión de inventarios que permite registrar, actualizar, consul
 
 Para garantizar el éxito del proyecto y evitar conflictos en el código, el trabajo se divide en los siguientes roles. Cada integrante debe trabajar en su respectiva rama (ej. `feature/frontend`, `feature/backend-crud`).
 
-### 1. 🎨 Frontend (Responsable: Santiago)
+### 1. 🎨 Frontend y UI — Responsable: Andrés Felipe Castro
 
 **Objetivo:** construir la interfaz gráfica mediante la cual el usuario final interactuará con el inventario.
 
@@ -23,7 +23,7 @@ Para garantizar el éxito del proyecto y evitar conflictos en el código, el tra
   - Botón de "Sincronizar ahora" que dispare la ruta `POST /api/sync` y muestre un mensaje de éxito o error al usuario.
 - **Restricción:** el frontend solo debe comunicarse con la API interna (Backend), nunca directamente con FakeStoreAPI ni con la base de datos.
 
-### 2. ⚙️ Backend API y Base de Datos (Responsable: Juancho)
+### 2. ⚙️ Backend - API Interna (CRUD) — Responsable: Juan Sebastián Laborde Escorcia
 
 **Objetivo:** levantar el servidor local, conectar con PostgreSQL y construir el CRUD interno.
 
@@ -38,9 +38,8 @@ Para garantizar el éxito del proyecto y evitar conflictos en el código, el tra
   - `POST /api/products`
   - `PUT /api/products/:id`
   - `DELETE /api/products/:id`
-  - `POST /api/sync` para forzar la sincronización externa
 
-### 3. 🔄 Backend Worker y Sincronización (Responsable: Lucho)
+### 3. 🔄 Backend - Sincronización Externa — Responsable: Luis Eduardo Arrieta Caballero
 
 **Objetivo:** desarrollar la lógica de negocio que conecta el sistema local con el mundo exterior (FakeStoreAPI).
 
@@ -56,7 +55,7 @@ Para garantizar el éxito del proyecto y evitar conflictos en el código, el tra
   - Crear el endpoint `POST /api/sync` para forzar este proceso manualmente.
   - (Opcional/Recomendado) Configurar un Cron Job o temporizador para que este funcione sola cada X horas.
 
-### 4. 🚀 DevOps, Arquitectura y Documentación (Responsable: Santiago)
+### 4. 🚀 DevOps, Arquitectura y Documentación — Responsable: Santiago Escalante Meriño
 
 **Objetivo:** liderar la orquestación técnica, asegurar el despliegue en contenedores y elaborar los diagramas exigidos.
 

@@ -3,9 +3,10 @@
 **Fecha:** 14 de Noviembre de 2026  
 **Curso:** Arquitectura de Software  
 **Equipo:**
-- Santiago (Frontend, DevOps, Arquitectura y Documentacion)
-- Juancho (Backend API y Base de Datos)
-- Lucho (Backend Worker y Sincronizacion)
+- Andrés Felipe Castro — Frontend y UI
+- Juan Sebastián Laborde Escorcia — Backend - API Interna (CRUD)
+- Luis Eduardo Arrieta Caballero — Backend - Sincronización Externa
+- Santiago Escalante Meriño — DevOps, Arquitectura y Documentación
 
 ---
 
@@ -32,7 +33,7 @@ Se opto por una arquitectura de **tres capas separadas en contenedores Docker**:
 
 - Separacion de responsabilidades clara: cada contenedor tiene un rol unico y bien definido.
 - Escalabilidad independiente por componente: se podria reemplazar el backend sin afectar al frontend, o cambiar la base de datos sin tocar la API.
-- Facilita el trabajo en equipo: cada integrante trabaja en su propio servicio (Juancho en el backend, Lucho en el worker, Santiago en el frontend).
+- Facilita el trabajo en equipo: cada integrante trabaja en su propio servicio (Juan Sebastián en el backend, Luis Eduardo en el worker, Andrés en el frontend y Santiago en DevOps, arquitectura y documentación).
 - Aislamiento de fallos: si el contenedor del frontend falla, el backend y la base de datos siguen funcionando, y viceversa.
 - Portabilidad: Docker asegura que el proyecto corra igual en Linux, macOS o Windows, eliminando el problema clasico "en mi máquina funciona".
 
