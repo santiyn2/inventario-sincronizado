@@ -69,7 +69,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    A[Usuuario click "Sincronizar"] --> B[Frontend: POST /api/sync]
+    A[Usuuario click Sincronizar] --> B[Frontend: POST /api/sync]
     B --> C[Backend recibe petición]
     C --> D[Ejecutar worker.js]
     D --> E{Worker disponible?}
