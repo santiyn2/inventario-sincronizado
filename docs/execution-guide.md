@@ -51,24 +51,18 @@ docker compose up --build -d
 docker compose ps
 ```
 
-Deberías ver 4 servicios activos:
+Deberías ver 3 servicios activos:
 - `inventory_db`
 - `inventory_backend`
 - `inventory_frontend`
-- `inventory_sync_worker`
 
-### 5. Inicializar la base de datos (solo la primera vez)
+### 5. Inicializar la base de datos (automático)
+La primera vez que se crea el volumen `db_data`, PostgreSQL ejecuta automáticamente el archivo `backend/migrations/001_init_schema.sql`, que está montado en `/docker-entrypoint-initdb.d`. No hace falta ejecutar ninguna migración a mano.
+
+Si necesitas reiniciar la base de datos desde cero (esto borra los datos), ejecuta:
 ```bash
-# Entrar al contenedor de la base de datos
-docker exec -it inventory_db psql -U admin -d inventory_db
-
-# Ejecutar el script de migración
-\i /dev/stdin < backend/migrations/001_init_schema.sql
-```
-
-O alternativamente:
-```bash
-docker exec -it inventory_db psql -U admin -d inventory_db -f /app/migrations/001_init_schema.sql
+docker compose down -v
+docker compose up --build
 ```
 
 ### 6. Acceder a la aplicación
@@ -139,9 +133,9 @@ curl http://localhost:3000/api/products
 ```
 
 ### La sincronización no funciona
-Revisa los logs del worker:
+Revisa los logs del backend, que es donde corre el worker:
 ```bash
-docker compose logs worker
+docker compose logs backend
 ```
 
 ---
@@ -149,19 +143,27 @@ docker compose logs worker
 ## 🔧 Desarrollo Local (sin Docker)
 
 ### Backend
+El backend lee las variables de entorno directamente con `process.env`, así que debes exportarlas en la terminal (no usa `dotenv`):
+
 ```bash
 cd backend
 npm install
-cp .env.example .env
-# Editar .env con DATABASE_URL=postgresql://user:pass@localhost:5432/inventory_db
+
+export DB_HOST=localhost
+export DB_PORT=5432
+export DB_USER=admin
+export DB_PASSWORD=secret
+export DB_NAME=inventory_db
+export API_PORT=3000
+
 npm start
 ```
 
 ### Frontend
+El frontend es HTML, CSS y JavaScript estático; no tiene `package.json`. Está pensado para servirse con Nginx dentro de Docker, que además hace el proxy de `/api/` hacia el backend. La forma recomendada de ejecutarlo es:
+
 ```bash
-cd frontend
-npm install
-npm run dev
+docker compose up --build frontend
 ```
 
 ---
@@ -175,7 +177,7 @@ npm run dev
 
 2. **El frontend solo debe comunicarse con la API interna** - nunca directamente con FakeStoreAPI ni con la base de datos.
 
-3. **La sincronización se ejecuta automáticamente** cada 60 minutos (configurable en `docker-compose.yml`).
+3. **La sincronización se ejecuta automáticamente** cada 60 minutos. Puedes cambiar el intervalo con la variable `SYNC_INTERVAL_MS` en `docker-compose.yml` (por defecto `3600000` ms).
 
 4. **Los datos persisten** en el volumen `db_data` de Docker. Para limpiar todo:
    ```bash

@@ -1,11 +1,10 @@
 const { Pool } = require('pg');
-const http = require('https');
 
 const pool = new Pool({
   host: process.env.DB_HOST || 'db',
   port: process.env.DB_PORT || 5432,
-  user: process.env.DB_USER || 'postgres',
-  password: process.env.DB_PASSWORD || 'postgres',
+  user: process.env.DB_USER || 'inventory_user',
+  password: process.env.DB_PASSWORD || 'inventory_pass',
   database: process.env.DB_NAME || 'inventory_db',
   max: 10,
 });
@@ -14,16 +13,20 @@ const API_URL = process.env.FAKESTORE_API_URL || 'https://fakestoreapi.com/produ
 
 /**
  * Consulta la API externa (FakeStoreAPI) y sincroniza los datos con la BD local.
- * Registra el resultado en sync_logs.
+ * Registra el resultado en sync_logs y devuelve los conteos reales.
+ * Si algo falla, registra FAILED y lanza el error para que el endpoint responda 500.
  */
 async function syncWithExternalAPI() {
+  let recordsProcessed = 0;
+  let recordsUpdated = 0;
+
   try {
     // Consultar API externa
     const response = await fetch(API_URL);
+    if (!response.ok) {
+      throw new Error(`FakeStoreAPI respondió con HTTP ${response.status}`);
+    }
     const externalProducts = await response.json();
-
-    let recordsProcessed = 0;
-    let recordsUpdated = 0;
 
     for (const ep of externalProducts) {
       recordsProcessed++;
@@ -60,21 +63,37 @@ async function syncWithExternalAPI() {
     );
 
     console.log(`[${new Date().toISOString()}] Sync completado: ${recordsProcessed} procesados, ${recordsUpdated} actualizados.`);
+
+    return {
+      status: 'SUCCESS',
+      records_processed: recordsProcessed,
+      records_updated: recordsUpdated,
+    };
   } catch (err) {
-    // Registrar error en sync_logs
-    await pool.query(
-      `INSERT INTO sync_logs (status, records_processed, records_updated, error_message)
-       VALUES ('FAILED', 0, 0, $1)`,
-      [err.message]
-    );
+    // Registrar error en sync_logs sin ocultar el error original
+    try {
+      await pool.query(
+        `INSERT INTO sync_logs (status, records_processed, records_updated, error_message)
+         VALUES ('FAILED', $1, $2, $3)`,
+        [recordsProcessed, recordsUpdated, err.message]
+      );
+    } catch (logErr) {
+      console.error(`[${new Date().toISOString()}] No se pudo registrar el error en sync_logs:`, logErr.message);
+    }
+
     console.error(`[${new Date().toISOString()}] Error en sincronización:`, err.message);
+    throw err;
   }
 }
 
-/**
- * Ejecuta el proceso de sincronización y cierra la conexión a la BD.
- */
-(async () => {
-  await syncWithExternalAPI();
-  await pool.end();
-})();
+// Permite ejecutar el worker solo desde la terminal: node src/sync/worker.js
+if (require.main === module) {
+  syncWithExternalAPI()
+    .then(() => pool.end())
+    .catch(async () => {
+      await pool.end();
+      process.exitCode = 1;
+    });
+}
+
+module.exports = { syncWithExternalAPI };

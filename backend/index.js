@@ -4,6 +4,7 @@
 
 const express = require('express');
 const { Pool } = require('pg');
+const { syncWithExternalAPI } = require('./src/sync/worker');
 
 const app = express();
 app.use(express.json());
@@ -15,6 +16,25 @@ const pool = new Pool({
   password: process.env.DB_PASSWORD || 'inventory_pass',
   database: process.env.DB_NAME || 'inventory_db',
 });
+
+// Evita que la sincronización manual y la automática se ejecuten al mismo tiempo
+let sincronizando = false;
+
+// Cada cuánto corre la sincronización automática (por defecto, 60 minutos)
+const SYNC_INTERVAL_MS = Number(process.env.SYNC_INTERVAL_MS) || 60 * 60 * 1000;
+
+async function ejecutarSincronizacion() {
+  if (sincronizando) {
+    return null;
+  }
+
+  sincronizando = true;
+  try {
+    return await syncWithExternalAPI();
+  } finally {
+    sincronizando = false;
+  }
+}
 
 /* ---------- HEALTH CHECK ---------- */
 app.get('/health', async (_req, res) => {
@@ -111,19 +131,21 @@ app.delete('/api/products/:id', async (req, res) => {
 /* ---------- SYNC ENDPOINT ---------- */
 /**
  * Forzar sincronización con FakeStoreAPI
- * Actualiza productos locales con datos de la API externa
- * Registra el resultado en la tabla sync_logs
+ * Ejecuta el worker de forma asíncrona y devuelve los conteos reales.
+ * Si el worker falla, responde con 500 y el mensaje de error.
  */
 app.post('/api/sync', async (_req, res) => {
   try {
-    // Ejecutar worker de sincronización
-    const { execSync } = require('child_process');
-    execSync('node src/sync/worker.js', { stdio: 'inherit' });
+    const resultado = await ejecutarSincronizacion();
+
+    if (!resultado) {
+      return res.status(409).json({ error: 'Ya hay una sincronización en curso' });
+    }
 
     res.json({
-      status: 'SUCCESS',
-      records_processed: 20,
-      records_updated: 5,
+      status: resultado.status,
+      records_processed: resultado.records_processed,
+      records_updated: resultado.records_updated,
       executed_at: new Date().toISOString(),
     });
   } catch (err) {
@@ -134,15 +156,42 @@ app.post('/api/sync', async (_req, res) => {
 /* ---------- SERVER ---------- */
 const PORT = process.env.API_PORT || 3000;
 
-pool.connect()
-  .then(() => {
+/**
+ * Sincronización automática cada SYNC_INTERVAL_MS (60 minutos por defecto).
+ * Usa setInterval nativo y la bandera "sincronizando" para evitar solapamientos.
+ */
+function iniciarSincronizacionAutomatica() {
+  console.log(`Sincronización automática cada ${SYNC_INTERVAL_MS / 60000} minutos.`);
+
+  setInterval(async () => {
+    if (sincronizando) {
+      console.log('Sincronización automática omitida: ya hay una en curso.');
+      return;
+    }
+
+    try {
+      console.log('Iniciando sincronización automática...');
+      await ejecutarSincronizacion();
+    } catch (err) {
+      console.error('Error en la sincronización automática:', err.message);
+    }
+  }, SYNC_INTERVAL_MS);
+}
+
+async function iniciarServidor() {
+  try {
+    await pool.query('SELECT 1');
+
     app.listen(PORT, () => {
       console.log(`Backend escuchando en puerto ${PORT}`);
+      iniciarSincronizacionAutomatica();
     });
-  })
-  .catch((err) => {
+  } catch (err) {
     console.error('No se pudo conectar a la base de datos:', err.message);
     process.exit(1);
-  });
+  }
+}
+
+iniciarServidor();
 
 module.exports = app;

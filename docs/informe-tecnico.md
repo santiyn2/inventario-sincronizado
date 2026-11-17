@@ -45,7 +45,7 @@ Se opto por una arquitectura de **tres capas separadas en contenedores Docker**:
 | Base de datos | PostgreSQL 15 (`postgres:15-alpine`) | BD relacional robusta, ACID, soporte nativo para JSON y claves foraneas. |
 | Frontend | HTML5, CSS3, JavaScript puro (`fetch`) | Tecnologias basicas, sin dependencias externas ni compilacion compleja. Permite al estudiante entender exactamente como se comunican el navegador y la API. |
 | Servidor web | Nginx (`nginx:alpine`) | Sirve los archivos estaticos y hace de proxy inverso: reenvia `/api/` al backend, evitando problemas de CORS y exponiendo un solo puerto (8080) al usuario. |
-| Sincronizacion | Worker de Node.js (ejecutado via `POST /api/sync`) | Proceso ligero en segundo plano que consulta FakeStoreAPI y actualiza la base local. Se ejecuta manualmente o podia programarse con cron. |
+| Sincronizacion | Worker de Node.js (`POST /api/sync` + `setInterval` cada 60 min) | Proceso asincrono que consulta FakeStoreAPI y actualiza la base local. Se puede ejecutar manualmente o de forma automatica. |
 | Contenedores | Docker + Docker Compose | Portabilidad, reproducibilidad, aislamiento y orquestacion de multiples servicios con un solo comando. |
 | API Externa | FakeStoreAPI (`https://fakestoreapi.com/products`) | API publica de ejemplo para enriquecer los datos locales con precios, descripciones e imagenes. |
 
@@ -62,14 +62,14 @@ Los endpoints cumplen los codigos de estado HTTP estandar: `200 OK`, `201 Create
 
 ### 2.4 Sincronizacion de Datos
 
-Se implemento un worker independiente que:
+Se implemento un worker dentro del backend que:
 
-1. Consulta `https://fakestoreapi.com/products` cuando el usuario pulsa "Sincronizar ahora".
+1. Consulta `https://fakestoreapi.com/products` cuando el usuario pulsa "Sincronizar ahora" y tambien automaticamente cada 60 minutos.
 2. Por cada producto externo: si existe un registro local con ese `external_id` -> UPDATE; si no existe -> INSERT.
-3. Actualiza precios, descripciones o imagenes si hay cambios.
-4. Registra un registro en `sync_logs` con la fecha, estado (`SUCCESS`, `PARTIAL` o `FAILED`) y cantidad de registros afectados.
+3. Actualiza precios, descripciones e imagenes con los datos de la API externa.
+4. Registra un registro en `sync_logs` con la fecha, estado (`SUCCESS` o `FAILED`) y cantidad de registros afectados.
 
-El endpoint `POST /api/sync` dispara este proceso manualmente. Ademas, se definio un `depends_on` con `condition: service_healthy` para que el backend espere a que PostgreSQL este listo antes de iniciar.
+El endpoint `POST /api/sync` ejecuta el worker de forma asincrona, devuelve los conteos reales y responde con `500` si el worker falla. La sincronizacion automatica usa `setInterval` con la variable `SYNC_INTERVAL_MS` y una bandera `sincronizando` para evitar ejecuciones simultaneas. Ademas, se definio un `depends_on` con `condition: service_healthy` para que el backend espere a que PostgreSQL este listo antes de iniciar.
 
 ---
 
@@ -80,7 +80,7 @@ El endpoint `POST /api/sync` dispara este proceso manualmente. Ademas, se defini
 - **Node.js**: Runtime de JavaScript del lado del servidor (imagen `node:18-alpine`).
 - **Express**: Framework web minimalista para definir los endpoints REST.
 - **pg**: Driver nativo de PostgreSQL para Node.js (connection pool).
-- **dotenv**: Gestion de variables de entorno desde el archivo `.env`.
+- **Variables de entorno**: Docker Compose inyecta `DB_HOST`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, `API_PORT` y `SYNC_INTERVAL_MS`; el codigo las lee con `process.env`.
 
 ### Frontend
 
@@ -108,7 +108,7 @@ El endpoint `POST /api/sync` dispara este proceso manualmente. Ademas, se defini
 1. **Contenedorizacion**: Docker permite entornos reproducibles sin importar el SO del desarrollador. Las imagenes `nginx:alpine`, `postgres:15-alpine` y `node:18-alpine` funcionan igual en Linux, macOS o Windows.
 2. **Comunicacion entre contenedores**: Docker Compose crea una red interna donde los servicios se identifican por su nombre (ej. `db`, `backend`). El backend usa `DB_HOST=db` y el frontend usa proxy `http://backend:3000`.
 3. **Proxy Nginx**: Sirve archivos estaticos y reenvia `/api/...` al backend sin necesidad de configurar CORS en Express. Ademas, el patron `set $backend_upstream http://backend:3000; proxy_pass $backend_upstream;` junto con `resolver 127.0.0.11 valid=30s;` permite que Nginx arranque aunque el backend aun no este listo.
-4. **Sincronizacion asincrona**: Los workers en segundo plano permiten tareas largas (consultar API externa) sin bloquear la API principal. El usuario pulsa "Sincronizar ahora" y el worker correra en paralelo.
+4. **Sincronizacion asincrona**: El worker usa `async/await` y no bloquea el event loop del backend. Se ejecuta al pulsar "Sincronizar ahora" y tambien cada 60 minutos con `setInterval`; una bandera evita que dos sincronizaciones se solapen.
 5. **JavaScript basico en el frontend**: Usar `fetch`, `document.createElement`, `innerHTML` y `forEach` sin librerias permite al estudiante entender el flujo de datos de extremo a extremo.
 
 ### Organizativos
@@ -140,8 +140,8 @@ Durante el desarrollo se utilizaron los siguientes prompts para resolver dudas p
 El proyecto cumplio con todos los requisitos solicitados:
 
 - CRUD completo de productos (crear, leer, actualizar, eliminar).
-- Sincronizacion con API externa (boton "Sincronizar ahora" que consulta FakeStoreAPI).
-- Despliegue con Docker (3 contenedores + worker coordinados por docker-compose).
+- Sincronizacion con API externa manual y automatica cada 60 minutos.
+- Despliegue con Docker (3 contenedores; el worker corre dentro del backend).
 - Documentacion completa (arquitectura.md, bitacora_ia.md, 7 diagramas Mermaid: 1 de arquitectura, 3 UML y 3 BPMN).
 - Buenas practicas de arquitectura (separacion de responsabilidades, contenedores independientes, uso de variables de entorno).
 

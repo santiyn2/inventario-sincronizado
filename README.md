@@ -53,7 +53,7 @@ Para garantizar el éxito del proyecto y evitar conflictos en el código, el tra
 - Registro de auditoría: cada vez que el proceso corra, debe guardar un registro en la tabla `sync_logs` con la fecha, estado (`SUCCESS`, `PARTIAL` o `FAILED`) y cantidad de registros afectados.
 - Endpoints y automatización:
   - Crear el endpoint `POST /api/sync` para forzar este proceso manualmente.
-  - (Opcional/Recomendado) Configurar un Cron Job o temporizador para que este funcione sola cada X horas.
+  - Configurar un temporizador con `setInterval` para que la sincronización funcione sola cada 60 minutos (variable `SYNC_INTERVAL_MS`).
 
 ### 4. 🚀 DevOps, Arquitectura y Documentación — Responsable: Santiago Escalante Meriño
 
@@ -194,17 +194,19 @@ Todas las respuestas del servidor deben retornar formato JSON y utilizar los có
 
 - **Método:** `POST`
 - **Ruta:** `/api/sync`
-- **Descripción:** desencadena de forma manual el proceso que consulta `https://fakestoreapi.com/products`, actualiza precios o descripciones locales de los productos vinculados y registra la entrada en `sync_logs`.
-- **Respuesta `200 OK`:**
+- **Descripción:** desencadena de forma manual el proceso que consulta `https://fakestoreapi.com/products`, actualiza precios o descripciones locales de los productos vinculados y registra la entrada en `sync_logs`. La sincronización también se ejecuta automáticamente cada 60 minutos.
+- **Respuesta `200 OK`:** los conteos corresponden a la ejecución real.
 
 ```json
 {
   "status": "SUCCESS",
   "records_processed": 20,
-  "records_updated": 5,
+  "records_updated": 20,
   "executed_at": "2026-10-31T00:00:00Z"
 }
 ```
+
+- **Respuesta `500 Internal Server Error`:** si el worker falla (por ejemplo, porque FakeStoreAPI no responde), se devuelve el mensaje real del error.
 
 ---
 

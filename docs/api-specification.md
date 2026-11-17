@@ -2,7 +2,7 @@
 
 ## Base URL
 ```
-http://localhost:3000/api
+http://localhost:3000
 ```
 
 ## Autenticación
@@ -15,6 +15,7 @@ No requiere autenticación (API interna).
 | 201 | Created - Recurso creado |
 | 400 | Bad Request - Datos inválidos |
 | 404 | Not Found - Recurso no encontrado |
+| 409 | Conflict - Ya hay una sincronización en curso |
 | 500 | Internal Server Error - Error del servidor |
 
 ---
@@ -171,22 +172,29 @@ DELETE /api/products/:id
 POST /api/sync
 ```
 
-**Descripción:** Ejecuta el proceso de sincronización que consulta `https://fakestoreapi.com/products`, actualiza precios/descripciones/imágenes de productos vinculados por `external_id`, e inserta productos nuevos.
+**Descripción:** Ejecuta el proceso de sincronización que consulta `https://fakestoreapi.com/products`, actualiza precios/descripciones/imágenes de productos vinculados por `external_id`, e inserta productos nuevos. La sincronización también se ejecuta automáticamente cada 60 minutos.
 
-**Respuesta 200 OK:**
+**Respuesta 200 OK:** los conteos son los valores reales de la ejecución.
 ```json
 {
   "status": "SUCCESS",
   "records_processed": 20,
-  "records_updated": 5,
+  "records_updated": 20,
   "executed_at": "2026-10-31T00:00:00Z"
 }
 ```
 
-**Respuesta 500 Internal Server Error:**
+**Respuesta 409 Conflict:** si ya hay una sincronización en curso.
 ```json
 {
-  "error": "Error de conexión con la API externa"
+  "error": "Ya hay una sincronización en curso"
+}
+```
+
+**Respuesta 500 Internal Server Error:** si el worker falla, se devuelve el mensaje real del error.
+```json
+{
+  "error": "FakeStoreAPI respondió con HTTP 503"
 }
 ```
 

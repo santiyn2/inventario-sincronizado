@@ -46,7 +46,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    A[Inicio: Cron job cada 60 min] --> B[Consultar FakeStoreAPI]
+    A[Inicio: setInterval cada 60 min] --> B[Consultar FakeStoreAPI]
     B --> C{¿Conexión exitosa?}
     C -->|No| D[Registrar FAILED en sync_logs]
     D --> E[Fin con error]
@@ -106,7 +106,7 @@ Proceso interactivo donde el usuario realiza operaciones sobre el inventario:
 
 ### 2. Sincronización Automática
 Proceso en segundo plano ejecutado por el worker:
-- Se activa cada X minutos (cron job)
+- Se activa cada 60 minutos con `setInterval` (configurable con `SYNC_INTERVAL_MS`)
 - Consulta API externa
 - Compara con datos locales
 - Actualiza o inserta según corresponda

@@ -92,9 +92,9 @@ flowchart LR
 ```
 
 **Lectura del diagrama:** el usuario solo ve el frontend. Nginx entrega la página y
-reenvía las peticiones `/api/` al backend. El backend atiende el CRUD y, cuando se
-pide sincronizar, ejecuta el worker; el worker consulta FakeStoreAPI y escribe en
-PostgreSQL.
+reenvía las peticiones `/api/` al backend. El backend atiende el CRUD y ejecuta el
+worker cuando el usuario pide sincronizar o cuando se cumple el intervalo
+automático; el worker consulta FakeStoreAPI y escribe en PostgreSQL.
 
 ---
 
@@ -129,7 +129,7 @@ Todas las respuestas son JSON. El frontend accede a estas rutas a través de Ngi
 | `POST` | `/api/products` | `{ title, description, price, stock, category_id, image_url }` | `201` producto creado · `400` si faltan campos obligatorios |
 | `PUT` | `/api/products/:id` | `id` en la URL + campos a cambiar | `200` producto actualizado · `404` si no existe |
 | `DELETE` | `/api/products/:id` | `id` en la URL | `200 { message }` · `404` si no existe |
-| `POST` | `/api/sync` | Nada | `200 { status, records_processed, records_updated, executed_at }` · `500` si falla |
+| `POST` | `/api/sync` | Nada | `200 { status, records_processed, records_updated, executed_at }` · `409` si ya hay una en curso · `500` si falla |
 | `GET` | `/health` | Nada | `200 { status: "ok" }` · `503` si la base de datos no responde |
 
 **Campos obligatorios al crear:** `title`, `price`, `stock` y `category_id`.
@@ -438,20 +438,23 @@ inventario-sincronizado/
 - **Tres contenedores separados** para aislar responsabilidades y fallos.
 - **Variables de entorno** para credenciales y puertos, sin datos sensibles en el
   código ni en el repositorio.
+- **Sincronización automática con `setInterval`** cada 60 minutos (configurable con
+  `SYNC_INTERVAL_MS`) y una bandera `sincronizando` para evitar ejecuciones
+  simultáneas.
+- **Estadísticas reales en `/api/sync`**: el endpoint espera al worker y devuelve los
+  conteos reales (los mismos que se registran en `sync_logs`); si el worker falla,
+  responde `500`.
 
 ### Limitaciones conocidas
 
-- El endpoint `POST /api/sync` responde con valores fijos (`records_processed: 20`,
-  `records_updated: 5`) en lugar del resultado real del worker.
 - El worker inserta los productos nuevos con `category_id = 1` (categoría fija).
-- La sincronización automática por temporizador todavía no está configurada; por
-  ahora se ejecuta manualmente con el botón.
 - El estado `OUT_OF_SYNC` está definido en el modelo, pero aún no se utiliza.
 - `sync_logs` no tiene relación directa con `products`; es un historial general.
+- El frontend muestra las imágenes usando la URL externa que entrega FakeStoreAPI.
 
 ### Trabajo futuro
 
-- Devolver en `/api/sync` las estadísticas reales del worker.
 - Resolver la categoría del producto externo con `categories.external_name`.
-- Agregar un temporizador (cron) para sincronizar cada cierto tiempo.
 - Agregar pruebas automatizadas de los endpoints.
+- Proxyficar las imágenes si se exige que el navegador no consulte ningún dominio
+  externo.

@@ -70,7 +70,7 @@ sequenceDiagram
         end
     end
     
-    W->>DB: INSERT INTO sync_logs (SUCCESS, 20, 5)
+    W->>DB: INSERT INTO sync_logs con los conteos reales
     DB-->>W: OK
     W-->>B: Sync completado
     B-->>F: 200 OK {status: SUCCESS}
@@ -82,12 +82,12 @@ sequenceDiagram
 ```mermaid
 graph TB
     subgraph "Frontend Container"
-        A[React App<br/>Port 8080]
+        A[HTML/CSS/JS + Nginx<br/>Port 8080]
     end
     
     subgraph "Backend Container"
         B[Express API<br/>Port 3000]
-        C[Worker Sync<br/>Cron Job]
+        C[Worker Sync<br/>setInterval 60 min]
     end
     
     subgraph "Database Container"
@@ -102,7 +102,7 @@ graph TB
     B -->|SQL Queries| D
     C -->|SQL Queries| D
     C -->|HTTPS GET| E
-    B -->|spawn process| C
+    B -->|invoca función| C
     
     style A fill:#e1f5fe
     style B fill:#fff3e0
@@ -134,8 +134,8 @@ Representa el flujo dinámico cuando un usuario solicita sincronizar:
 
 ### Diagrama de Componentes
 Muestra la arquitectura de contenedores Docker:
-- Frontend en React (puerto 8080)
-- Backend Express + Worker (puerto 3000)
+- Frontend HTML/CSS/JS + Nginx (puerto 8080)
+- Backend Express + Worker de sincronización (puerto 3000)
 - PostgreSQL (puerto 5432)
 - FakeStoreAPI externa
 - Flechas indican comunicación entre componentes
