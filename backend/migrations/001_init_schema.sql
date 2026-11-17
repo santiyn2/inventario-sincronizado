@@ -1,14 +1,11 @@
--- Esquema de base de datos para inventario-sincronizado
--- Crear las tablas principales según la especificación técnica
+-- Esquema de la base de datos - Juan Sebastián Laborde Escorcia
 
--- Tabla de categorías
 CREATE TABLE IF NOT EXISTS categories (
     id SERIAL PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
     external_name VARCHAR(100)
 );
 
--- Tabla de productos
 CREATE TABLE IF NOT EXISTS products (
     id SERIAL PRIMARY KEY,
     external_id INTEGER UNIQUE,
@@ -23,7 +20,6 @@ CREATE TABLE IF NOT EXISTS products (
     updated_at TIMESTAMP DEFAULT NOW()
 );
 
--- Tabla de registro de sincronizaciones
 CREATE TABLE IF NOT EXISTS sync_logs (
     id SERIAL PRIMARY KEY,
     executed_at TIMESTAMP DEFAULT NOW(),
@@ -33,7 +29,6 @@ CREATE TABLE IF NOT EXISTS sync_logs (
     error_message TEXT
 );
 
--- Insertar categorías de ejemplo
 INSERT INTO categories (name, external_name) VALUES
     ('Electrónica', 'electronics'),
     ('Ropa', 'men''s clothing'),
@@ -42,7 +37,6 @@ INSERT INTO categories (name, external_name) VALUES
     ('Hogar', 'home')
 ON CONFLICT DO NOTHING;
 
--- Índices para optimizar consultas
 CREATE INDEX IF NOT EXISTS idx_products_category_id ON products(category_id);
 CREATE INDEX IF NOT EXISTS idx_products_sync_status ON products(sync_status);
 CREATE INDEX IF NOT EXISTS idx_sync_logs_executed_at ON sync_logs(executed_at);

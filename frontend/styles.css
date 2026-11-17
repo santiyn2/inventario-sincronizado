@@ -1,9 +1,5 @@
-/* ==========================================================
-   Estilos básicos — Tema oscuro para Inventario Sincronizado
-   Estudiantes: Santiago - Arquitectura de Software
-   ========================================================== */
+/* Estilos del frontend - Andrés Felipe Castro */
 
-/* --- Reset y variables base --- */
 * {
   box-sizing: border-box;
   margin: 0;
@@ -18,7 +14,6 @@ body {
   line-height: 1.5;
 }
 
-/* --- Encabezado --- */
 .encabezado {
   max-width: 1100px;
   margin: 0 auto 16px;
@@ -34,7 +29,6 @@ body {
   color: #f4f4f5;
 }
 
-/* --- Mensajes de éxito / error --- */
 .mensaje {
   max-width: 1100px;
   margin: 0 auto 16px;
@@ -55,7 +49,6 @@ body {
   border: 1px solid #f87171;
 }
 
-/* --- Distribución principal --- */
 .contenido {
   max-width: 1100px;
   margin: 0 auto;
@@ -65,13 +58,13 @@ body {
   align-items: start;
 }
 
+/* En pantallas angostas, formulario y tabla van uno debajo del otro */
 @media (max-width: 800px) {
   .contenido {
     grid-template-columns: 1fr;
   }
 }
 
-/* --- Paneles (formulario y tabla) --- */
 .panel {
   background: #1e1e24;
   border: 1px solid #2e2e38;
@@ -85,7 +78,6 @@ body {
   color: #f4f4f5;
 }
 
-/* --- Formulario --- */
 .campo {
   margin-bottom: 12px;
 }
@@ -127,7 +119,6 @@ textarea:focus {
   border-color: #71717a;
 }
 
-/* --- Botones --- */
 .btn {
   padding: 8px 14px;
   border: none;
@@ -139,7 +130,6 @@ textarea:focus {
 
 .btn:hover { opacity: 0.85; }
 
-/* Botones de acción principal: Guardar y Sincronizar */
 .btn-primario {
   background: #10b981;
   color: #fff;
@@ -149,7 +139,6 @@ textarea:focus {
   background: #059669;
 }
 
-/* Botón Sincronizar (segundo plano, estilo distinto) */
 .btn-sincronizar {
   background: #3b82f6;
   color: #fff;
@@ -159,13 +148,11 @@ textarea:focus {
   background: #2563eb;
 }
 
-/* Botones secundarios */
 .btn-secundario {
   background: #3f3f46;
   color: #f4f4f5;
 }
 
-/* --- Botones de acción en la tabla --- */
 .btn-editar,
 .btn-eliminar {
   padding: 5px 10px;
@@ -179,7 +166,7 @@ textarea:focus {
 .btn-editar {
   background: #3f3f46;
   color: #fff;
-  /* Separación con el botón Eliminar en la columna de Acciones */
+  /* Deja un espacio antes del botón Eliminar */
   margin-right: 8px;
 }
 
@@ -196,7 +183,6 @@ textarea:focus {
   background: #b91c1c;
 }
 
-/* --- Tabla --- */
 #tabla-productos {
   width: 100%;
   border-collapse: collapse;
@@ -230,7 +216,6 @@ textarea:focus {
   border-radius: 4px;
 }
 
-/* --- Badges de estado --- */
 .estado {
   display: inline-block;
   padding: 2px 8px;
@@ -254,7 +239,6 @@ textarea:focus {
   color: #f87171;
 }
 
-/* --- Estado cuando no hay productos --- */
 .tabla-vacia {
   text-align: center;
   color: #6b7280;

@@ -17,11 +17,11 @@
   <p id="mensaje" class="mensaje" hidden></p>
 
   <main class="contenido">
-    <!-- Formulario: sirve para crear y para editar -->
     <section class="panel">
       <h2 id="titulo-formulario">Nuevo producto</h2>
 
       <form id="formulario-producto">
+        <!-- Si tiene id, el formulario está editando; si no, está creando -->
         <input type="hidden" id="producto-id">
 
         <div class="campo">
@@ -70,7 +70,6 @@
       </form>
     </section>
 
-    <!-- Tabla de productos -->
     <section class="panel">
       <h2>Productos</h2>
 
@@ -87,9 +86,7 @@
             <th>Acciones</th>
           </tr>
         </thead>
-        <tbody id="cuerpo-tabla">
-          <!-- Las filas las genera app.js en el Paso 3 -->
-        </tbody>
+        <tbody id="cuerpo-tabla"></tbody>
       </table>
     </section>
   </main>

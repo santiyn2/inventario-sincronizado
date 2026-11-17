@@ -11,7 +11,7 @@ services:
       - "${DB_PORT}:5432"
     volumes:
       - db_data:/var/lib/postgresql/data
-      # Crea las tablas y categorías la primera vez que se inicializa la BD
+      # Las migraciones se ejecutan solo la primera vez que se crea la base
       - ./backend/migrations:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
@@ -31,7 +31,7 @@ services:
       DB_NAME: ${DB_NAME}
       API_PORT: 3000
       FAKESTORE_API_URL: https://fakestoreapi.com/products
-      # Cada cuánto corre la sincronización automática (60 minutos por defecto)
+      # Tiempo entre sincronizaciones automáticas (1 hora por defecto)
       SYNC_INTERVAL_MS: ${SYNC_INTERVAL_MS:-3600000}
     ports:
       - "${API_PORT}:3000"

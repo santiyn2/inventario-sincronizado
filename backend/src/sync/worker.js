@@ -1,3 +1,5 @@
+// Worker de sincronización con FakeStoreAPI - Luis Eduardo Arrieta Caballero
+
 const { Pool } = require('pg');
 
 const pool = new Pool({
@@ -11,17 +13,12 @@ const pool = new Pool({
 
 const API_URL = process.env.FAKESTORE_API_URL || 'https://fakestoreapi.com/products';
 
-/**
- * Consulta la API externa (FakeStoreAPI) y sincroniza los datos con la BD local.
- * Registra el resultado en sync_logs y devuelve los conteos reales.
- * Si algo falla, registra FAILED y lanza el error para que el endpoint responda 500.
- */
+// Sincroniza los productos con FakeStoreAPI y devuelve cuántos se procesaron y actualizaron
 async function syncWithExternalAPI() {
   let recordsProcessed = 0;
   let recordsUpdated = 0;
 
   try {
-    // Consultar API externa
     const response = await fetch(API_URL);
     if (!response.ok) {
       throw new Error(`FakeStoreAPI respondió con HTTP ${response.status}`);
@@ -36,7 +33,6 @@ async function syncWithExternalAPI() {
       );
 
       if (existing.rows.length > 0) {
-        // Actualizar datos del producto existente
         await pool.query(
           `UPDATE products SET title = $1, description = $2, price = $3,
              image_url = $4, updated_at = NOW(), sync_status = 'SYNCHRONIZED'
@@ -45,7 +41,6 @@ async function syncWithExternalAPI() {
         );
         recordsUpdated++;
       } else {
-        // Insertar nuevo producto
         await pool.query(
           `INSERT INTO products (external_id, title, description, price,
              stock, image_url, sync_status, category_id)
@@ -55,7 +50,6 @@ async function syncWithExternalAPI() {
       }
     }
 
-    // Registrar en sync_logs
     await pool.query(
       `INSERT INTO sync_logs (status, records_processed, records_updated, error_message)
        VALUES ('SUCCESS', $1, $2, NULL)`,
@@ -70,7 +64,7 @@ async function syncWithExternalAPI() {
       records_updated: recordsUpdated,
     };
   } catch (err) {
-    // Registrar error en sync_logs sin ocultar el error original
+    // Dejamos el error en sync_logs y lo relanzamos para que el endpoint responda 500
     try {
       await pool.query(
         `INSERT INTO sync_logs (status, records_processed, records_updated, error_message)
@@ -86,7 +80,7 @@ async function syncWithExternalAPI() {
   }
 }
 
-// Permite ejecutar el worker solo desde la terminal: node src/sync/worker.js
+// También se puede ejecutar suelto con: node src/sync/worker.js
 if (require.main === module) {
   syncWithExternalAPI()
     .then(() => pool.end())

@@ -1,6 +1,4 @@
-// Backend - API Interna de Inventarios
-// Este archivo contiene el servidor Express con todos los endpoints CRUD
-// y el endpoint de sincronización con FakeStoreAPI.
+// API interna del inventario - Juan Sebastián Laborde Escorcia
 
 const express = require('express');
 const { Pool } = require('pg');
@@ -17,10 +15,10 @@ const pool = new Pool({
   database: process.env.DB_NAME || 'inventory_db',
 });
 
-// Evita que la sincronización manual y la automática se ejecuten al mismo tiempo
+// Evita que la sincronización manual y la automática se pisen
 let sincronizando = false;
 
-// Cada cuánto corre la sincronización automática (por defecto, 60 minutos)
+// Tiempo entre sincronizaciones automáticas: 1 hora por defecto
 const SYNC_INTERVAL_MS = Number(process.env.SYNC_INTERVAL_MS) || 60 * 60 * 1000;
 
 async function ejecutarSincronizacion() {
@@ -36,7 +34,6 @@ async function ejecutarSincronizacion() {
   }
 }
 
-/* ---------- HEALTH CHECK ---------- */
 app.get('/health', async (_req, res) => {
   try {
     await pool.query('SELECT 1');
@@ -46,7 +43,6 @@ app.get('/health', async (_req, res) => {
   }
 });
 
-/* ---------- PRODUCTS ENDPOINTS ---------- */
 app.get('/api/products', async (req, res) => {
   try {
     const { rows } = await pool.query(`
@@ -128,12 +124,6 @@ app.delete('/api/products/:id', async (req, res) => {
   }
 });
 
-/* ---------- SYNC ENDPOINT ---------- */
-/**
- * Forzar sincronización con FakeStoreAPI
- * Ejecuta el worker de forma asíncrona y devuelve los conteos reales.
- * Si el worker falla, responde con 500 y el mensaje de error.
- */
 app.post('/api/sync', async (_req, res) => {
   try {
     const resultado = await ejecutarSincronizacion();
@@ -153,13 +143,9 @@ app.post('/api/sync', async (_req, res) => {
   }
 });
 
-/* ---------- SERVER ---------- */
 const PORT = process.env.API_PORT || 3000;
 
-/**
- * Sincronización automática cada SYNC_INTERVAL_MS (60 minutos por defecto).
- * Usa setInterval nativo y la bandera "sincronizando" para evitar solapamientos.
- */
+// Sincroniza cada cierto tiempo sin solaparse con una ejecución manual
 function iniciarSincronizacionAutomatica() {
   console.log(`Sincronización automática cada ${SYNC_INTERVAL_MS / 60000} minutos.`);
 

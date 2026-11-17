@@ -1,23 +1,17 @@
-// ============================================================
-//  app.js  —  Frontend del inventario (JavaScript básico)
-//  Comunicación con la API interna mediante fetch.
-// ============================================================
+// Frontend del inventario - Andrés Felipe Castro
 
-// Nginx reenvía /api/ al backend (http://backend:3000)
+// Nginx manda /api/ al backend; por eso usamos una ruta relativa
 const API = '/api';
 
-// Referencias a elementos del HTML
 const cuerpoTabla = document.getElementById('cuerpo-tabla');
 const mensaje = document.getElementById('mensaje');
 
-// Muestra un texto de éxito o error en el párrafo #mensaje
 function mostrarMensaje(texto, tipo) {
   mensaje.textContent = texto;
-  mensaje.className = 'mensaje ' + tipo; // "exito" o "error"
+  mensaje.className = 'mensaje ' + tipo;
   mensaje.hidden = false;
 }
 
-// Lee los valores del formulario y devuelve un objeto simple
 function obtenerDatosFormulario() {
   return {
     title: document.getElementById('titulo').value.trim(),
@@ -29,16 +23,12 @@ function obtenerDatosFormulario() {
   };
 }
 
-// Deja el formulario listo para crear un producto nuevo
 function limpiarFormulario() {
   document.getElementById('formulario-producto').reset();
   document.getElementById('producto-id').value = '';
   document.getElementById('titulo-formulario').textContent = 'Nuevo producto';
 }
 
-// ============================================================
-//  LEER PRODUCTOS — GET /api/products
-// ============================================================
 async function cargarProductos() {
   try {
     const respuesta = await fetch(API + '/products');
@@ -83,13 +73,10 @@ async function cargarProductos() {
   }
 }
 
-// ============================================================
-//  CREAR PRODUCTO — POST /api/products
-//  Si el formulario tiene un id, en realidad es una edición.
-// ============================================================
 async function crearProducto(evento) {
   evento.preventDefault();
 
+  // Si el input oculto tiene id, en realidad estamos editando
   const id = document.getElementById('producto-id').value;
 
   if (id !== '') {
@@ -125,9 +112,6 @@ async function crearProducto(evento) {
   }
 }
 
-// ============================================================
-//  ACTUALIZAR PRODUCTO — PUT /api/products/:id
-// ============================================================
 async function actualizarProducto(id) {
   const precioTexto = document.getElementById('precio').value;
   const stockTexto = document.getElementById('stock').value;
@@ -157,9 +141,6 @@ async function actualizarProducto(id) {
   }
 }
 
-// ============================================================
-//  ELIMINAR PRODUCTO — DELETE /api/products/:id
-// ============================================================
 async function eliminarProducto(id) {
   if (!confirm('¿Seguro que desea eliminar este producto?')) {
     return;
@@ -181,9 +162,6 @@ async function eliminarProducto(id) {
   }
 }
 
-// ============================================================
-//  SINCRONIZAR — POST /api/sync
-// ============================================================
 async function sincronizar() {
   try {
     const respuesta = await fetch(API + '/sync', { method: 'POST' });
@@ -207,9 +185,6 @@ async function sincronizar() {
   }
 }
 
-// ============================================================
-//  PREPARAR EDICIÓN — carga un producto en el formulario
-// ============================================================
 async function prepararEdicion(id) {
   try {
     const respuesta = await fetch(API + '/products/' + id);
@@ -235,9 +210,6 @@ async function prepararEdicion(id) {
   }
 }
 
-// ============================================================
-//  INICIO
-// ============================================================
 document.addEventListener('DOMContentLoaded', function () {
   cargarProductos();
 
@@ -253,8 +225,7 @@ document.addEventListener('DOMContentLoaded', function () {
     .getElementById('btn-cancelar')
     .addEventListener('click', limpiarFormulario);
 
-  // Los botones Editar/Eliminar se crean con la tabla:
-  // se escucha el clic en todo el tbody (delegación de eventos).
+  // Los botones se crean con cada fila, así que escuchamos el clic en el tbody
   cuerpoTabla.addEventListener('click', function (evento) {
     const id = evento.target.dataset.id;
 
